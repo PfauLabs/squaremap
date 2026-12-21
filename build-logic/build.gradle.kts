@@ -18,6 +18,5 @@ dependencies {
   implementation(libs.cloud.build.logic)
   implementation(libs.shadow)
   implementation(libs.mod.publish.plugin)
-  implementation(libs.loom)
   implementation(libs.paperweightUserdev)
 }

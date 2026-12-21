@@ -8,6 +8,7 @@ neoForge {
     neoFormVersion = libs.versions.neoform.get()
   }
   accessTransformers.from(layout.projectDirectory.file("src/main/resources/squaremap-common-at.cfg"))
+  addModdingDependenciesTo(sourceSets.test.get())
 }
 
 dependencies {
@@ -51,7 +52,13 @@ dependencies {
     isTransitive = false // depends on guava, provided by mc at runtime
   }
 
-  compileOnly("curse.maven:moonrise-1096335:6008360")
+  compileOnly("curse.maven:moonrise-1096335:8986192")
+
+  testImplementation(platform(libs.junitBom))
+  testImplementation(libs.junitJupiter)
+  testRuntimeOnly(libs.junitLauncher)
+  testRuntimeOnly(libs.adventureApi)
+  testRuntimeOnly(libs.miniMessage)
 }
 
 @UntrackedTask(because = "Up-to-date checking for this needs further thought")

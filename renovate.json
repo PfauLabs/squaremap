@@ -4,14 +4,29 @@
         "config:recommended"
     ],
     "ignoreDeps": [
-        "com.mojang:minecraft",
-        "dev.architectury:architectury-loom",
-        "xyz.jpenilla.quiet-fabric-loom:xyz.jpenilla.quiet-fabric-loom.gradle.plugin"
+        "com.mojang:minecraft"
     ],
     "labels": [
         "dependencies"
     ],
+    "lockFileMaintenance": {
+        "enabled": true
+    },
     "packageRules": [
+        {
+            "description": "Demo datapacks are pinned by Modrinth version ID, which Renovate can't compare with version numbers",
+            "matchPackageNames": [
+                "maven.modrinth:*"
+            ],
+            "enabled": false
+        },
+        {
+            "description": "Chunky has to match the chunkyPlugin Modrinth version ID, so it is updated by hand",
+            "matchPackageNames": [
+                "org.popcraft:chunky-common"
+            ],
+            "enabled": false
+        },
         {
             "description": "Correct version handling for dependencies with format major.minor.patch+mcver",
             "matchPackageNames": [
@@ -25,27 +40,14 @@
             "matchPackageNames": [
                 "net.neoforged:neoforge"
             ],
-            "versioning": "regex:^(?<compatibility>(\\d+\\.){2})(?<minor>\\d+)(-beta)?$"
+            "versioning": "regex:^(?<compatibility>(?:\\d+\\.){3})(?<minor>\\d+)(?:-beta)?$"
         },
         {
-            "matchManagers": [
-                "github-actions",
-                "gradle-wrapper"
+            "description": "Correct version handling for Paper",
+            "matchPackageNames": [
+                "io.papermc.paper:dev-bundle"
             ],
-            "groupName": "gradle and github actions"
-        },
-        {
-            "matchDepTypes": [
-                "plugin"
-            ],
-            "groupName": "gradle and github actions"
-        },
-        {
-            "matchFileNames": [
-                "build-logic/*",
-                "buildSrc/*"
-            ],
-            "groupName": "gradle and github actions"
+            "versioning": "regex:^(?<compatibility>.+)\\.build\\.(?<minor>\\d+)(?:-[a-z]+)?$"
         }
     ],
     "semanticCommitType": "build",

@@ -16,11 +16,20 @@ val plainMinecraftVersion = minecraftVersion.get()
   .mapNotNull { s -> s.toIntOrNull() }
   .joinToString(".")
 
+// Paper 26.4.1 ships org.geysermc.configurate 4.3.0, which claims the org.spongepowered:configurate-* capabilities.
+// Paper's copy is what the plugin sees at runtime, so compile against it too.
+configurations.configureEach {
+  resolutionStrategy.capabilitiesResolution.all {
+    if (capability.group == "org.spongepowered" && capability.name.startsWith("configurate-")) {
+      selectHighestVersion()
+    }
+  }
+}
+
 dependencies {
-  paperweight.paperDevBundle("${minecraftVersion.get()}.build.+")
+  paperweight.paperDevBundle(libs.versions.paper)
 
   implementation(projects.squaremapCommon)
-  implementation(projects.squaremapPaper.folia)
 
   implementation(libs.cloudPaper)
   implementation(libs.bStatsBukkit)

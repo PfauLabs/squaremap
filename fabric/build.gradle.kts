@@ -1,3 +1,4 @@
+import me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment
 import xyz.jpenilla.resourcefactory.fabric.Environment
 
 plugins {
@@ -5,13 +6,11 @@ plugins {
   alias(libs.plugins.resource.factory.fabric)
 }
 
-loom.accessWidenerPath = layout.projectDirectory.file("src/main/resources/squaremap-fabric.accesswidener")
-
-repositories {
-  maven("https://maven.ladysnake.org/releases/") {
-    mavenContent {
-      includeGroup("org.ladysnake.cardinal-components-api")
-    }
+loom {
+  accessWidenerPath = layout.projectDirectory.file("src/main/resources/squaremap-fabric.accesswidener")
+  mods.register("squaremap") {
+    sourceSet("main")
+    dependency((dependencies.create(projects.squaremapCommon) as ModuleDependency).apply { isTransitive = false })
   }
 }
 
@@ -43,11 +42,6 @@ dependencies {
   implementation(libs.cloudConfirmation)
   include(libs.cloudConfirmation)
   include(libs.cloudProcessorsCommon)
-
-  implementation(libs.cardinalComponentsBase)
-  include(libs.cardinalComponentsBase)
-  implementation(libs.cardinalComponentsEntity)
-  include(libs.cardinalComponentsEntity)
 }
 
 tasks.shadowJar {
@@ -71,20 +65,21 @@ fabricModJson {
   }
   environment = Environment.ANY
   mainEntrypoint("xyz.jpenilla.squaremap.fabric.SquaremapFabricInitializer")
-  entrypoint("cardinal-components", "xyz.jpenilla.squaremap.fabric.SquaremapComponentInitializer")
-  custom.put("cardinal-components", simpleCustomValueList(listOf("squaremap:player_component")))
   mitLicense()
   mixin("squaremap-fabric.mixins.json")
   accessWidener = "squaremap-fabric.accesswidener"
   depends("fabric-api", "*")
-  depends("fabricloader", ">=0.16.7")
+  depends("fabricloader", ">=${libs.versions.fabricLoader.get()}")
   depends("minecraft", libs.versions.minecraft.get())
   depends("cloud", "*")
   depends("adventure-platform-fabric", "*")
+  recommends("moonrise", "*")
 }
 
 publishMods.modrinth {
+  environment = ModrinthEnvironment.SERVER_ONLY_CLIENT_OPTIONAL
   minecraftVersions.add(libs.versions.minecraft)
   modLoaders.add("fabric")
   requires("fabric-api")
+  optional("moonrise-opt")
 }
