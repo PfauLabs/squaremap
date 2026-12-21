@@ -21,10 +21,10 @@ rootProject.name = "squaremap"
 setupSubproject("api")
 setupSubproject("common")
 setupSubproject("paper")
-setupSubproject("fabric")
-setupSubproject("neoforge")
-setupSubproject("sponge")
-setupSubproject("demo")
+// setupSubproject("fabric") // not ported to 26.4.1: this branch builds Paper/Folia only
+// setupSubproject("neoforge") // not ported to 26.4.1: this branch builds Paper/Folia only
+// setupSubproject("sponge") // not ported to 26.4.1: this branch builds Paper/Folia only
+// setupSubproject("demo") // not ported to 26.4.1: this branch builds Paper/Folia only
 
 fun setupSubproject(moduleName: String) {
   val name = "squaremap-$moduleName"

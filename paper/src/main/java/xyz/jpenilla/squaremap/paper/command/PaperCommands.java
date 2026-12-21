@@ -2,25 +2,23 @@ package xyz.jpenilla.squaremap.paper.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.framework.qual.DefaultQualifier;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.SenderMapper;
-import org.incendo.cloud.bukkit.data.SinglePlayerSelector;
+import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.bukkit.parser.location.Location2DParser;
-import org.incendo.cloud.bukkit.parser.selector.SinglePlayerSelectorParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.execution.ExecutionCoordinator;
-import org.incendo.cloud.paper.PaperCommandManager;
+import org.incendo.cloud.paper.LegacyPaperCommandManager;
 import org.incendo.cloud.parser.ParserDescriptor;
-import xyz.jpenilla.squaremap.common.command.BrigadierSetup;
 import xyz.jpenilla.squaremap.common.command.Commander;
 import xyz.jpenilla.squaremap.common.command.PlatformCommands;
 import xyz.jpenilla.squaremap.common.command.PlayerCommander;
@@ -29,7 +27,6 @@ import xyz.jpenilla.squaremap.paper.util.Folia;
 
 @DefaultQualifier(NonNull.class)
 @Singleton
-@SuppressWarnings("UnstableApiUsage")
 public final class PaperCommands implements PlatformCommands {
     private final JavaPlugin plugin;
 
@@ -40,18 +37,21 @@ public final class PaperCommands implements PlatformCommands {
 
     @Override
     public CommandManager<Commander> createCommandManager() {
-        final SenderMapper<CommandSourceStack, Commander> senderMapper = SenderMapper.create(
+        // Workaround: cloud-paper 2.0.1 cannot map arguments to brigadier on 26.4 (its reflection needs the removed
+        // net.minecraft.commands.synchronization package, Incendo/cloud-minecraft#176), so register plain Bukkit
+        // commands. Switch back to PaperCommandManager + BrigadierSetup once cloud supports 26.4.
+        final SenderMapper<CommandSender, Commander> senderMapper = SenderMapper.create(
             PaperCommander::from,
-            commander -> ((PaperCommander) commander).stack()
+            commander -> ((PaperCommander) commander).sender()
         );
 
-        final PaperCommandManager<Commander> mgr = PaperCommandManager.builder(senderMapper)
-            .executionCoordinator(ExecutionCoordinator.<Commander>builder()
+        final LegacyPaperCommandManager<Commander> mgr = new LegacyPaperCommandManager<>(
+            this.plugin,
+            ExecutionCoordinator.<Commander>builder()
                 .synchronizeExecution(Folia.FOLIA)
-                .build())
-            .buildOnEnable(this.plugin);
-
-        BrigadierSetup.setup(mgr);
+                .build(),
+            senderMapper
+        );
 
         return mgr;
     }
@@ -66,21 +66,22 @@ public final class PaperCommands implements PlatformCommands {
 
     @Override
     public ParserDescriptor<Commander, ?> singlePlayerSelectorParser() {
-        return SinglePlayerSelectorParser.singlePlayerSelectorParser();
+        // Selector parsers need the same removed NMS classes as the brigadier mapper; match by name only.
+        return PlayerParser.playerParser();
     }
 
     @Override
     public Optional<ServerPlayer> extractPlayer(final String argName, final CommandContext<Commander> context) {
         final Commander sender = context.sender();
-        final @Nullable SinglePlayerSelector selector = context.getOrDefault(argName, null);
+        final org.bukkit.entity.@Nullable Player selected = context.getOrDefault(argName, null);
 
-        if (selector == null) {
+        if (selected == null) {
             if (sender instanceof PlayerCommander player) {
                 return Optional.of(player.player());
             }
             return Optional.empty();
         }
 
-        return Optional.of(CraftBukkitHelper.serverPlayer(selector.single()));
+        return Optional.of(CraftBukkitHelper.serverPlayer(selected));
     }
 }

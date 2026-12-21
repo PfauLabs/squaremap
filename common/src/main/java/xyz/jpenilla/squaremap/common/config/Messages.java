@@ -137,6 +137,8 @@ public final class Messages {
     public static ComponentMessage SELECTOR_PARSE_EXCEPTION_TOO_MANY_PLAYERS = new ComponentMessage("More than 1 player selected in single player selector");
     @MessageKey(PARSER_EXCEPTION_MESSAGE_PREFIX + "selector.non_player_in_player_selector")
     public static ComponentMessage SELECTOR_PARSE_EXCEPTION_NON_PLAYER_IN_PLAYER_SELECTOR = new ComponentMessage("Non-player(s) selected in player selector");
+    @MessageKey(PARSER_EXCEPTION_MESSAGE_PREFIX + "player")
+    public static ComponentMessage PLAYER_PARSE_EXCEPTION = new ComponentMessage("No player found for input '<input>'");
 
     @MessageKey("click-to-copy")
     public static ComponentMessage CLICK_TO_COPY = new ComponentMessage("Click to copy to clipboard");
